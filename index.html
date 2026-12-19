@@ -5,9 +5,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Tanish Patidar — Fullstack Dev + Gen AI. View skills, resume, and contact details.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>Tanish Patidar — Fullstack Dev + Gen AI | Profile Card</title>
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('profile-theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = (stored === 'light' || stored === 'dark') ? stored : (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light dark;
       --bg-page: #ffffff;
       --bg-card: #ffffff;
       --bg-subtle: #f4f4f5;
@@ -17,6 +29,18 @@
       --border-subtle: #000000;
       --accent: #000000;
       --accent-text: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #000000;
+      --bg-card: #050816;
+      --bg-subtle: rgba(15, 23, 42, 0.72);
+      --text-primary: #ffffff;
+      --text-secondary: #d4d4d8;
+      --border-card: #ffffff;
+      --border-subtle: #ffffff;
+      --accent: #ffffff;
+      --accent-text: #000000;
     }
 
     *,
@@ -108,6 +132,11 @@
 
 <body>
   <main class="profile-card">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:0.75rem;">
+      <button type="button" id="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+        <span id="theme-label">Dark mode</span>
+      </button>
+    </div>
     <header class="profile-header">
       <div class="avatar" aria-hidden="true">TP</div>
       <h1 class="profile-name">Tanish Patidar</h1>
@@ -127,6 +156,25 @@
       </ul>
     </section>
   </main>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeToggle = document.getElementById('theme-toggle');
+      var themeLabel = document.getElementById('theme-label');
+      function syncThemeButton(theme) {
+        var isDark = theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeLabel.textContent = isDark ? 'Light mode' : 'Dark mode';
+      }
+      syncThemeButton(root.getAttribute('data-theme') || 'light');
+      themeToggle.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        syncThemeButton(next);
+        try { localStorage.setItem('profile-theme', next); } catch (e) {}
+      });
+    })();
+  </script>
 </body>
 
 </html>
