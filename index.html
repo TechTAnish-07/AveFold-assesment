@@ -136,6 +136,32 @@
       }
     }
 
+    @keyframes foldA4Back {
+      0% {
+        opacity: 1;
+        clip-path: inset(0 0% 0% 0 round 1.25rem);
+        transform: perspective(1200px) rotateY(0deg) rotateX(0deg) scale(1);
+      }
+
+      35% {
+        opacity: 1;
+        clip-path: inset(0 0% 25% 0 round 1.25rem);
+        transform: perspective(1200px) rotateY(0deg) rotateX(-12deg) scale(0.98);
+      }
+
+      70% {
+        opacity: 0.9;
+        clip-path: inset(0 0% 50% 0 round 1.25rem);
+        transform: perspective(1200px) rotateY(0deg) rotateX(-20deg) scale(0.95);
+      }
+
+      100% {
+        opacity: 0;
+        clip-path: inset(0 50% 50% 0 round 1.25rem);
+        transform: perspective(1200px) rotateY(-40deg) rotateX(-24deg) scale(0.9);
+      }
+    }
+
     /* Page stack holds the profile card and external gift section */
     .page-stack {
       width: 100%;
@@ -163,6 +189,15 @@
         border-color var(--transition-speed) ease,
         box-shadow var(--transition-speed) ease,
         transform 180ms ease-out;
+    }
+
+    .profile-card.is-folded {
+      animation: foldA4Back 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      pointer-events: none;
+    }
+
+    .profile-card.is-collapsed {
+      display: none;
     }
 
     .profile-card>* {
@@ -1087,18 +1122,40 @@
         });
       }
 
-      // Gift box toggle & lazy-loaded iframe previews
+      // Gift box toggle: fold card back when opening, unfold card when closing
       var giftToggle = document.getElementById('gift-toggle');
       var giftLabel = document.getElementById('gift-label');
       var giftDrawer = document.getElementById('gift-drawer');
       var iframesLoaded = false;
+      var foldTimer = null;
 
       giftToggle.addEventListener('click', function () {
         var isOpen = giftToggle.getAttribute('aria-expanded') === 'true';
         var nextOpen = !isOpen;
+        if (foldTimer) {
+          clearTimeout(foldTimer);
+          foldTimer = null;
+        }
+
         giftToggle.setAttribute('aria-expanded', String(nextOpen));
         giftLabel.textContent = nextOpen ? 'Close projects gift' : 'Open projects gift';
         giftDrawer.classList.toggle('is-open', nextOpen);
+
+        if (card) {
+          if (nextOpen) {
+            card.classList.remove('is-collapsed');
+            card.classList.add('is-folded');
+            foldTimer = setTimeout(function () {
+              card.classList.add('is-collapsed');
+            }, prefersReduced ? 0 : 620);
+          } else {
+            card.classList.remove('is-folded', 'is-collapsed');
+            // Restart A4 unfold animation when closing gift box
+            card.style.animation = 'none';
+            void card.offsetWidth;
+            card.style.animation = '';
+          }
+        }
 
         if (nextOpen && !iframesLoaded) {
           var frames = giftDrawer.querySelectorAll('iframe[data-src]');
